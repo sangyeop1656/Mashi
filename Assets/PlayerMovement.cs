@@ -121,6 +121,11 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             isGrounded = false;
 
+            if (anim != null)
+            {
+                anim.SetBool("isGrounded", false);
+            }
+
             // 🔊 점프 소리 재생
             if (audioSource != null && jumpSound != null)
             {
@@ -129,22 +134,40 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    // ⚡ 지면에 충돌하는 순간 즉시 실행
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // 바닥 태그 체크
-        if (collision.gameObject.CompareTag("Ground"))
+        // 바닥 태그("Ground") 또는 이름에 "Cube"가 포함된 바닥인지 확인
+        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.name.Contains("Cube"))
         {
-            // 🔊 공중에 있다가 땅에 닿는 순간 착지 소리 재생
+            // 공중에 있다가 땅에 닿는 순간 착지 소리 재생
             if (!isGrounded && audioSource != null && landSound != null)
             {
                 audioSource.PlayOneShot(landSound);
             }
 
+            // 착지 상태 적용
             isGrounded = true;
 
+            // 애니메이션 파라미터 즉시 해제
             if (anim != null)
             {
                 anim.SetBool("isGrounded", true);
+                anim.SetBool("isJumping", false); // 혹시 점프 변수가 따로 있다면 강제 해제
+            }
+        }
+    }
+
+    // ⚡ 지면에서 발이 떨어지는 순간 즉시 실행
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.name.Contains("Cube"))
+        {
+            isGrounded = false;
+
+            if (anim != null)
+            {
+                anim.SetBool("isGrounded", false);
             }
         }
     }
